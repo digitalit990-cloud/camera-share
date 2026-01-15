@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ক্যামেরা শেয়ার হচ্ছে</title>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <style>
+    body { text-align: center; padding: 50px; background: #111; color: #0f0; font-size: 24px; margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>তোমার ক্যামেরা + মাইক চালু হচ্ছে...</h1>
+  <p>পেজ বন্ধ করো না। তোমার ID: <strong id="myId">লোড হচ্ছে...</strong></p>
+
+  <script>
+    const peer = new Peer();
+    peer.on('open', (id) => {
+      document.getElementById('myId').textContent = id;
+      alert("তোমার ID: " + id + "\nএটা তোমার বন্ধুকে দাও যাতে সে তোমার ক্যামেরা দেখতে পারে!");
+    });
+
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then(() => console.log("ক্যামেরা ও মাইক চালু"))
+      .catch(err => alert("ক্যামেরা/মাইক Allow দাও! এরর: " + err.message));
+
+    peer.on('call', (call) => {
+      call.answer();  // আমরা স্ট্রিম পাঠাবো
+    });
+  </script>
+</body>
+</html>
