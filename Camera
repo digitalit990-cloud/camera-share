@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>রিমোট ক্যামেরা দেখো</title>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #000; color: #0f0; padding: 20px; margin: 0; }
+    video { width: 90%; max-width: 800px; border: 5px solid #0f0; margin: 20px auto; display: block; }
+    input, button { padding: 15px; font-size: 20px; margin: 10px; width: 300px; }
+  </style>
+</head>
+<body>
+  <h1>কারো ক্যামেরা + মাইক লাইভ দেখো</h1>
+  <p>তোমার Peer ID: <strong id="myId">লোড হচ্ছে...</strong></p>
+  <input type="text" id="friendId" placeholder="বন্ধুর ID দাও">
+  <button id="connectBtn">কানেক্ট করে দেখো</button>
+  <video id="remoteVideo" autoplay playsinline controls></video>
+
+  <script>
+    const peer = new Peer();
+    peer.on('open', (id) => {
+      document.getElementById('myId').textContent = id;
+      alert("তোমার ID কপি করো: " + id);
+    });
+
+    document.getElementById('connectBtn').onclick = async () => {
+      const friendId = document.getElementById('friendId').value.trim();
+      if (!friendId) return alert("বন্ধুর ID দাও!");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const call = peer.call(friendId, stream);
+        call.on('stream', (remoteStream) => {
+          document.getElementById('remoteVideo').srcObject = remoteStream;
+        });
+      } catch (err) {
+        alert("ক্যামেরা/মাইক Allow দাও! এরর: " + err.message);
+      }
+    };
+
+    peer.on('call', (call) => {
+      call.answer(null);
+    });
+  </script>
+</body>
+</html>
